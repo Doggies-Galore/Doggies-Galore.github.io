@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pairs</title>
+<script>
+  // Crema: load the theme before first paint (no flash)
+  (function(){const r=document.documentElement.style;
+    r.setProperty('--bg-color',localStorage.getItem('pairs-bg')||'#1a0d0b');
+    r.setProperty('--accent-color',localStorage.getItem('pairs-fg')||'#d4a373');})();
+</script>
+<style>
+@font-face{font-family:'Inter';font-weight:400;src:local('Helvetica Neue'),local('Arial')}
+@font-face{font-family:'Inter';font-weight:700;src:url('reveal-assets/fonts/Inter-Bold.ttf') format('truetype')}
+@font-face{font-family:'Inter';font-weight:900;src:url('reveal-assets/fonts/Inter-Black.ttf') format('truetype')}
+
+@property --bg-color{syntax:'<color>';inherits:true;initial-value:#1a0d0b}
+@property --accent-color{syntax:'<color>';inherits:true;initial-value:#d4a373}
+:root{
+  transition:--bg-color .6s cubic-bezier(.4,0,.2,1),--accent-color .6s cubic-bezier(.4,0,.2,1);
+}
+/* slower, cinematic fade to black for the logo reveal */
+:root.cine{transition:--bg-color 1.8s cubic-bezier(.4,0,.2,1),--accent-color 1.8s cubic-bezier(.4,0,.2,1);}
+:root{
+  --r-sm:12px;--r-md:18px;--r-lg:24px;--r-xl:32px;
+  --ease:cubic-bezier(.4,0,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg-color);min-height:100%}
+body{min-height:100dvh;color:var(--accent-color);font-family:'Inter','Helvetica Neue',Arial,sans-serif;
+  display:flex;flex-direction:column;animation:fadeIn .5s var(--ease) both;user-select:none;-webkit-user-select:none}
+@keyframes fadeIn{from{opacity:0;transform:scale(.97)}}
+
+/* header: Sillyboard style */
+#header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;border-bottom:3px solid var(--accent-color)}
+#header h1{font-size:clamp(1.2rem,3vw,1.8rem);font-weight:900;letter-spacing:.04em;white-space:nowrap}
+#header h1 .cur{display:inline-block;width:3px;height:1em;background:currentColor;vertical-align:-.1em;margin-left:3px;animation:blink 1s steps(1) infinite}
+#header h1 .cur[hidden]{display:none}
+@keyframes blink{50%{opacity:0}}
+.hdr-btn,.btn{background:transparent;color:var(--accent-color);border:2px solid var(--accent-color);border-radius:14px;
+  padding:8px 20px;font-weight:700;font-size:clamp(.85rem,2vw,1.05rem);font-family:inherit;cursor:pointer;transition:background .2s,color .2s,transform .1s}
+.hdr-btn:hover,.btn:hover{background:var(--accent-color);color:var(--bg-color)}
+.hdr-btn:active,.btn:active{transform:scale(.96)}
+.btn.primary{background:var(--accent-color);color:var(--bg-color)}
+:focus-visible{outline:3px solid var(--accent-color);outline-offset:5px}
+
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px 28px}
+.stats{display:flex;gap:14px;margin-bottom:20px}
+.chip{border:3px solid var(--accent-color);border-radius:99px;padding:8px 22px;font-weight:700;font-size:clamp(1.05rem,3.4vw,1.35rem);font-variant-numeric:tabular-nums}
+.chip span{opacity:.6;font-weight:400;margin-right:8px}
+
+/* progress dots: secretly the message */
+#slots{display:flex;gap:clamp(3px,1.2vw,10px);margin-bottom:22px;min-height:48px;align-items:center;justify-content:center;flex-wrap:nowrap} /* never breaks mid-word */
+.slot{width:clamp(13px,3.6vw,20px);height:clamp(13px,3.6vw,20px);border-radius:50%;border:3px solid var(--accent-color);opacity:.35;transition:all .3s var(--ease)}
+.slot.on{background:var(--accent-color);opacity:1}
+.slot.gap{display:none}
+.slot.gap.shown{display:block;border:0;width:clamp(8px,2.6vw,18px)}
+.slot.letter{width:auto;min-width:clamp(14px,4.2vw,30px);height:48px;border:0;border-radius:0;background:none;opacity:1;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:clamp(1.1rem,5vw,2.4rem);animation:drop .45s var(--spring) both}
+@keyframes drop{from{transform:translateY(-14px) scale(.4);opacity:0}}
+
+/* board: Sillyboard sound-button tiles */
+#board{--n:4;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:clamp(8px,2vmin,12px);width:min(94vw,580px,calc(100dvh - 250px));aspect-ratio:1;transition:gap .8s var(--ease),width 1.1s cubic-bezier(.22,1,.36,1)}
+/* just before the reveal the board shrinks a bit, so the logo forms smaller */
+#board.small{width:min(72vw,420px,calc(100dvh - 330px))}
+.t{perspective:700px;cursor:pointer;border-radius:var(--r-lg)}
+.in{position:relative;width:100%;height:100%;transition:transform .45s var(--ease);transform-style:preserve-3d}
+.t.up .in{transform:rotateY(180deg)}
+.s{position:absolute;inset:0;border-radius:var(--r-lg);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;
+  transition:border-radius .8s var(--ease),border-width .8s var(--ease),background-color .2s}
+.back{border:4px solid var(--accent-color)}
+.t:hover:not(.up) .back{background-color:color-mix(in srgb,var(--accent-color) 8%,transparent)}
+.face{background:var(--accent-color);color:var(--bg-color);transform:rotateY(180deg)}
+.face svg{width:44%;height:44%}
+.t.done .face{opacity:.4;transition:opacity .4s}
+/* wrong pair: a proper head-shake on the whole tile */
+.t.nope{animation:shake .55s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes shake{
+  10%,90%{transform:translateX(-2px)}
+  20%,80%{transform:translateX(5px) rotate(1.5deg)}
+  30%,50%,70%{transform:translateX(-9px) rotate(-3deg)}
+  40%,60%{transform:translateX(9px) rotate(3deg)}
+}
+/* things that step aside during the reveal */
+.fadeable{transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.fadeable.hide{opacity:0;transform:translateY(-6px);pointer-events:none}
+
+/* reveal: tiles close up into one picture */
+#board{position:relative}
+/* one seamless copy of the logo laid over the tiles once they've flipped (hides hairline seams) */
+#board::after{content:'';position:absolute;inset:0;background:url(reveal-assets/logo.png) center/100% 100% no-repeat;opacity:0;pointer-events:none;transition:opacity .5s var(--ease)}
+#board.whole::after{opacity:1}
+#board.reveal{gap:0}
+#board.reveal .s{border-radius:0}
+#board.reveal .back{border-width:0;background:url(reveal-assets/logo.png) no-repeat;background-size:calc(var(--n)*100%) calc(var(--n)*100%)}
+
+/* closing message: first its space opens (the logo glides up instead of jumping), then each line drifts in */
+#note{max-width:min(96vw,760px);text-align:center;line-height:1.5;display:grid;grid-template-rows:0fr;margin-top:0;pointer-events:none;
+  transition:grid-template-rows 1.1s cubic-bezier(.22,1,.36,1),margin-top 1.1s cubic-bezier(.22,1,.36,1)}
+#note.open{grid-template-rows:1fr;margin-top:24px}
+#note.show{pointer-events:auto}
+/* moves/time collapse away at the start of the reveal, so everything settles before the logo forms */
+.stats{max-height:90px;overflow:hidden}
+.stats.fadeable{transition:opacity .6s var(--ease),transform .6s var(--ease),max-height 1.1s cubic-bezier(.22,1,.36,1),margin-bottom 1.1s cubic-bezier(.22,1,.36,1)}
+.stats.hide{max-height:0;margin-bottom:0}
+#note .wrap{min-height:0;overflow:hidden;padding:2px 8px 8px}
+#note .ln{display:block;opacity:0;transform:translateY(18px);filter:blur(6px);
+  transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1),filter .9s cubic-bezier(.22,1,.36,1)}
+#note.show .ln{opacity:1;transform:none;filter:blur(0)}
+#note.show .ln:nth-child(1){transition-delay:.45s}
+#note.show .ln:nth-child(2){transition-delay:.85s}
+#note b{font-weight:900;font-size:clamp(1.25rem,4.4vw,1.6rem)}
+#note small{margin:8px 0 18px;font-size:clamp(.7rem,3vw,1.15rem);white-space:nowrap}
+#note small.ln{opacity:0}
+#note.show small.ln{opacity:.6}
+#note .btn{display:inline-block}
+#note .btn.later{opacity:0;transform:translateY(12px);pointer-events:none}
+#note.show .btn{transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1),background .2s,color .2s}
+
+/* theme modal: Sillyboard settings style */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10;
+  opacity:0;pointer-events:none;transition:opacity .3s ease}
+.overlay.active{opacity:1;pointer-events:auto;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal{background:var(--bg-color);border:4px solid var(--accent-color);border-radius:var(--r-lg);padding:clamp(16px,4vw,30px);width:96%;max-width:780px;
+  max-height:90dvh;overflow-y:auto;transform:scale(.9);transition:transform .3s var(--spring);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.overlay.active .modal{transform:scale(1)}
+.modal h2{font-size:clamp(1.3rem,4vw,1.8rem);font-weight:900;border-bottom:2px solid var(--accent-color);padding-bottom:8px;margin-bottom:6px;text-align:center}
+.modal p{text-align:center;opacity:.6;font-size:.9rem;margin-bottom:16px}
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.theme-btn{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border-radius:var(--r-md)}
+.theme-btn .sw{flex:none;width:36px;height:36px;border-radius:50%;border:3px solid var(--accent-color);position:relative;overflow:hidden}
+.theme-btn .sw i{position:absolute;inset:0;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.theme-btn .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(1rem,3.4vw,1.2rem)}
+.theme-btn.sel{background:var(--accent-color);color:var(--bg-color)}
+.theme-btn.sel .sw{border-color:var(--bg-color)}
+.modal .go{display:block;width:100%;padding:13px;font-size:1.1rem}
+
+canvas{position:fixed;inset:0;pointer-events:none;z-index:20}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="header">
+  <h1 id="title"><span id="titleTxt">Pairs</span><span class="cur" hidden></span></h1>
+  <button class="hdr-btn fadeable" id="themeBtn" aria-label="Change theme">Theme</button>
+</div>
+
+<main>
+  <div class="stats fadeable" id="stats" aria-live="polite">
+    <div class="chip"><span>moves</span><b id="moves">0</b></div>
+    <div class="chip"><span>time</span><b id="time">0:00</b></div>
+  </div>
+  <div id="slots" aria-hidden="true"></div>
+  <div id="board" role="grid" aria-label="Pairs board"></div>
+  <div id="note" role="status"></div>
+</main>
+
+<div class="overlay" id="themeModal" role="dialog" aria-modal="true" aria-labelledby="tmTitle">
+  <div class="modal">
+    <h2 id="tmTitle">Pick a theme</h2>
+    <p>You can change it any time.</p>
+    <div class="theme-grid" id="themeGrid"></div>
+    <button class="btn primary go" id="themeGo">Play</button>
+  </div>
+</div>
+<canvas id="fx"></canvas>
+
+<script>
+/* ── Crema themes (HOS/Crema/themes.json) ── */
+const THEMES=[
+ ["Coffiest","#1a0d0b","#d4a373"],["Cuddlebug","#4b2e2a","#fff3e0"],["Midnight","#001524","#ffecd1"],
+ ["IAmAnOLED","#000000","#ffffff"],["Dark Gray","#1a1a1a","#ffffff"],["Light Mode","#ffffff","#000000"],
+ ["Purple","#2d1b4e","#d4b8ff"],["Pink","#4a1528","#ffb3c6"],["Orange","#3d1c00","#ffb067"],
+ ["Forest","#0b2b1d","#a3ffcc"],["Ocean","#001f3f","#80c4ff"],["Crimson","#330000","#ff9999"],
+ ["Hacker","#0d1117","#00ff00"],["Sunset","#2d0c18","#ffcc80"],["Tux","#000000","#f39c12"],
+ ["Rainyware","#000000","#0000ff"],["HellofaBluelightFilter","#000000","#ff0000"],["TIME FOR GREEN!!!!!","#00ff00","#006600"]
+];
+const $=id=>document.getElementById(id);
+const root=document.documentElement.style;
+function applyTheme(bg,fg){root.setProperty('--bg-color',bg);root.setProperty('--accent-color',fg);
+  localStorage.setItem('pairs-bg',bg);localStorage.setItem('pairs-fg',fg);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',bg)}
+
+// reveal: background fades to black (not saved). A theme whose accent is itself dark
+// (Light Mode, TIME FOR GREEN, Rainyware) would vanish on black, so that one accent goes white.
+function toBlack(){
+  const html=document.documentElement;html.classList.add('cine');
+  root.setProperty('--bg-color','#000000');
+  const fg=(localStorage.getItem('pairs-fg')||'#d4a373').replace('#','');
+  const [r,g,b]=[0,2,4].map(i=>parseInt(fg.substr(i,2),16)/255);
+  if(0.2126*r+0.7152*g+0.0722*b<0.35)root.setProperty('--accent-color','#ffffff');
+}
+// back to the player's own theme (Play again / start)
+function fromBlack(){
+  root.setProperty('--bg-color',localStorage.getItem('pairs-bg')||'#1a0d0b');
+  root.setProperty('--accent-color',localStorage.getItem('pairs-fg')||'#d4a373');
+  setTimeout(()=>document.documentElement.classList.remove('cine'),1900);
+}
+
+function openThemes(first){
+  const grid=$('themeGrid');grid.innerHTML='';
+  const cur=(localStorage.getItem('pairs-bg')||'#1a0d0b')+(localStorage.getItem('pairs-fg')||'#d4a373');
+  THEMES.forEach(([n,bg,fg])=>{
+    const b=document.createElement('button');b.className='btn theme-btn'+(bg+fg===cur?' sel':'');
+    b.setAttribute('aria-label','Theme '+n);
+    b.innerHTML=`<span class="sw" style="background:${bg}"><i style="background:${fg}"></i></span><span class="nm">${n}</span>`;
+    b.onclick=()=>{grid.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');applyTheme(bg,fg)};
+    grid.appendChild(b);
+  });
+  $('themeGo').textContent=first?'Play':'Done';
+  $('themeModal').classList.add('active');
+  setTimeout(()=>(grid.querySelector('.sel')||grid.firstChild).focus(),50);
+}
+function closeThemes(){$('themeModal').classList.remove('active')}
+$('themeGo').onclick=closeThemes;
+$('themeBtn').onclick=()=>openThemes(false);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeThemes()});
+
+/* ── game ── */
+const N=4,PAIRS=N*N/2;
+const LOGO_HOLD_MS=3000; // how long the logo sits alone before the announcement
+const MSG="I GOT INTO MINES";
+// plain shapes, drawn in the theme colour
+const shapes=[
+ '<circle cx="12" cy="12" r="9" fill="currentColor"/>',
+ '<rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/>',
+ '<path d="M12 3l9.5 17h-19z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+ '<path d="M12 2l10 10-10 10L2 12z" fill="currentColor"/>',
+ '<path d="M4 12h16M12 4v16" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
+ '<circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="4"/>',
+ '<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>',
+ '<path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>'
+];
+let tiles,open,lock,matched,moves,secs,timer,order,filled;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function init(){
+  clearInterval(timer);timer=null;secs=0;moves=0;matched=0;open=[];lock=false;filled=0;
+  $('moves').textContent=0;$('time').textContent='0:00';
+  $('note').className='';$('note').innerHTML='';
+  $('stats').classList.remove('hide');$('themeBtn').classList.remove('hide');
+  if(document.documentElement.classList.contains('cine'))fromBlack();
+  document.title='Pairs';$('titleTxt').textContent='Pairs';
+  const sl=$('slots');sl.innerHTML='';
+  [...MSG].forEach(ch=>{const d=document.createElement('div');d.className='slot'+(ch===' '?' gap':'');d.dataset.ch=ch;sl.appendChild(d)});
+  order=[...sl.children].filter(d=>d.dataset.ch!==' '); // fills left to right; they're blank dots until the reveal
+  const b=$('board');b.className='';b.innerHTML='';b.style.setProperty('--n',N);
+  const deck=shuffle([...Array(PAIRS).keys(),...Array(PAIRS).keys()]);
+  tiles=deck.map((k,i)=>{
+    const t=document.createElement('div');t.className='t';t.tabIndex=0;t.setAttribute('role','button');t.setAttribute('aria-label','Tile '+(i+1));
+    const x=i%N,y=(i/N)|0;
+    t.innerHTML=`<div class="in"><div class="s back" style="background-position:${x*100/(N-1)}% ${y*100/(N-1)}%"></div>
+      <div class="s face"><svg viewBox="0 0 24 24">${shapes[k]}</svg></div></div>`;
+    const o={el:t,k,done:false};
+    t.onclick=()=>flip(o);t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip(o)}};
+    b.appendChild(t);return o;
+  });
+}
+
+function flip(o){
+  if(lock||o.done||open.includes(o))return;
+  if(!timer)timer=setInterval(()=>{secs++;$('time').textContent=`${secs/60|0}:${String(secs%60).padStart(2,'0')}`},1000);
+  o.el.classList.add('up');open.push(o);
+  if(open.length<2)return;
+  moves++;$('moves').textContent=moves;
+  const [a,b]=open;
+  if(a.k===b.k){
+    a.done=b.done=true;open=[];matched++;
+    setTimeout(()=>{a.el.classList.add('done');b.el.classList.add('done')},350);
+    fill();
+    if(matched===PAIRS){lock=true;setTimeout(reveal,700)}
+  }else{
+    lock=true;
+    setTimeout(()=>{a.el.classList.add('nope');b.el.classList.add('nope')},420);
+    setTimeout(()=>{[a,b].forEach(t=>t.el.classList.remove('up','nope'));open=[];lock=false},1050);
+  }
+}
+function fill(){
+  const target=matched===PAIRS?order.length:Math.round(order.length*matched/PAIRS);
+  while(filled<target)order[filled++].classList.add('on');
+}
+
+async function reveal(){
+  clearInterval(timer);
+  // clock, moves and the Theme button bow out for the show
+  $('stats').classList.add('hide');$('themeBtn').classList.add('hide');
+  $('board').classList.add('small');
+  // reserve the closing message's space now (still invisible), so the layout reaches its final
+  // position while the board is still tiles; the logo then forms in place and never moves
+  $('note').innerHTML=`<div class="wrap">
+    <small class="ln">So I guess I'm going to become a minor. · ${moves} moves · ${$('time').textContent}</small>
+    <button class="btn later" id="again" onclick="init()">Play again</button></div>`;
+  $('note').offsetHeight;
+  $('note').classList.add('open');
+  await wait(1200);
+  // 1) the board flips back over in a diagonal wave and closes up into one picture
+  $('board').classList.add('reveal');
+  toBlack(); // stays black until Play again
+  const seq=tiles.map((t,i)=>({t,i})).sort((p,q)=>((p.i%N)+(p.i/N|0))-((q.i%N)+(q.i/N|0)));
+  for(const {t} of seq){t.el.classList.remove('up','done');await wait(70)}
+  await wait(900);$('board').classList.add('whole');
+  // 2) just the logo, nothing else, for a while
+  await wait(LOGO_HOLD_MS);
+  // 3) the "progress meter" turns into words
+  for(const d of $('slots').children){
+    if(d.dataset.ch===' '){d.className='slot gap shown';continue}
+    d.className='slot letter';d.textContent=d.dataset.ch;await wait(90);
+  }
+  await wait(300);
+  // 4) the title rewrites itself
+  await retitle('Become a Minor');
+  const party=confetti();
+  $('note').classList.add('show'); // space is already there: the lines just fade in
+  // buttons come back only once the confetti has fully landed
+  await party;
+  $('again').classList.remove('later');$('themeBtn').classList.remove('hide');
+}
+async function retitle(to){
+  const txt=$('titleTxt'),cur=document.querySelector('#title .cur');cur.hidden=false;
+  while(txt.textContent.length){txt.textContent=txt.textContent.slice(0,-1);await wait(90)}
+  await wait(250);
+  for(const c of to){txt.textContent+=c;await wait(75)}
+  document.title=to;await wait(600);cur.hidden=true;
+}
+function confetti(){
+  const cv=$('fx'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const fg=getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim();
+  const col=['#00ac47','#ffba00','#ea4335','#2684fc',fg];
+  const EMIT_MS=7000; // keeps raining this long, then every piece is allowed to land off-screen
+  const mk=(top)=>({x:innerWidth*Math.random(),y:top?-20-Math.random()*innerHeight*.6:-20,vx:(Math.random()-.5)*2.5,vy:1.6+Math.random()*2.4,
+    c:col[Math.random()*col.length|0],s:6+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.25,ph:Math.random()*6});
+  let p=Array.from({length:180},()=>mk(true));
+  const t0=performance.now();let last=t0,acc=0;
+  return new Promise(done=>{(function f(now){
+    const dt=Math.min(3,(now-last)/16.7);last=now;            // frame-rate independent
+    const emitting=now-t0<EMIT_MS;
+    if(emitting){acc+=dt*3.2;while(acc>=1){p.push(mk(false));acc--}}
+    x.clearRect(0,0,cv.width,cv.height);
+    p=p.filter(a=>a.y<cv.height+30);
+    p.forEach(a=>{a.x+=(a.vx+Math.sin(now/350+a.ph)*.9)*dt;a.y+=a.vy*dt;a.r+=a.vr*dt;
+      x.save();x.translate(a.x,a.y);x.rotate(a.r);x.scale(1,Math.cos(now/220+a.ph));x.fillStyle=a.c;x.fillRect(-a.s/2,-a.s/4,a.s,a.s/2);x.restore()});
+    if(emitting||p.length)requestAnimationFrame(f);else{x.clearRect(0,0,cv.width,cv.height);done()}
+  })(t0)});
+}
+
+/* secret: hold Space for 5 s to auto-solve (no on-screen hint) */
+const HOLD_MS=5000;let spaceT=null,solving=false;
+addEventListener('keydown',e=>{
+  if(e.code!=='Space')return;
+  if(e.target.closest&&e.target.closest('button,.t'))e.preventDefault(); // no button presses / tile flips while holding
+  if(e.repeat||spaceT)return;
+  spaceT=setTimeout(()=>{spaceT=null;autoSolve()},HOLD_MS);
+});
+addEventListener('keyup',e=>{if(e.code==='Space'){clearTimeout(spaceT);spaceT=null}});
+addEventListener('blur',()=>{clearTimeout(spaceT);spaceT=null});
+async function autoSolve(){
+  if(solving||matched===PAIRS)return;
+  solving=true;closeThemes();
+  while(lock)await wait(50);                                        // let a wrong-pair shake finish
+  open.forEach(o=>o.el.classList.remove('up'));open=[];              // put back a half-open pair
+  await wait(200);
+  for(const k of [...new Set(tiles.filter(t=>!t.done).map(t=>t.k))]){
+    const [a,b]=tiles.filter(t=>t.k===k&&!t.done);
+    flip(a);await wait(120);flip(b);await wait(280);
+  }
+  solving=false;
+}
+
+init();
+openThemes(true);
+</script>
+</body>
+</html>
