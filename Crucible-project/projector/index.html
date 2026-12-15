@@ -1,36 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TheReasonable · Projector</title>
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@200;300;400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/style.css">
-  <link rel="stylesheet" href="projector.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TheReasonable</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
-<body data-section="intro">
-  <canvas id="embers"></canvas>
-  <div class="vignette"></div>
-  <main id="stage" class="layer"></main>
+<body>
+    <div id="storm-container">
+        <canvas id="particle-canvas"></canvas>
+        <div class="overlay"></div>
 
-  <div id="hud" class="layer">
-    <div id="hud-room"></div>
-    <div id="hud-hands"></div>
-    <div id="hud-counter"></div>
-  </div>
-  <div id="controls" class="layer">
-    <button class="btn" id="c-prev" title="Back (Left arrow)">&#8592;</button>
-    <button class="btn" id="c-next" title="Next (Right arrow or Space)">&#8594;</button>
-    <button class="btn" id="c-full" title="Full screen (F)">&#x26F6;</button>
-  </div>
+        <!-- Slide 0: Title screen -->
+        <div class="content-wrapper" id="title-screen">
+            <h1 id="main-title">TheReasonable</h1>
+            <div id="main-link">doggies-galore.github.io/Crucible-project/table</div>
+        </div>
 
-  <script src="../content.js"></script>
-  <script src="../assets/mqtt.min.js"></script>
-  <script src="../assets/common.js"></script>
-  <script src="../assets/embers.js"></script>
-  <script src="projector.js"></script>
+        <!-- Presentation layer (slides 1+) -->
+        <div id="pres-layer"></div>
+
+        <!-- Storm fly-through overlay -->
+        <div id="storm-transition"></div>
+    </div>
+
+    <!-- Slide counter -->
+    <div id="slide-counter"></div>
+
+    <!-- Client monitor (bottom-left) -->
+    <div id="client-monitor"></div>
+
+    <script src="../mqtt.min.js"></script>
+    <script src="../content.js"></script>
+    <script src="../shared.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>

@@ -1,132 +1,246 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TheReasonable · Teleprompter</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/style.css">
-  <style>
-    body { background: #000; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
-    .bar { display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: rgba(0,0,0,0.95); border-bottom: 1px solid var(--faint); font-size: 0.85rem; color: var(--dim); z-index: 5; flex-wrap: wrap; }
-    .bar .t { letter-spacing: 0.35em; text-transform: uppercase; color: var(--accent); font-size: 0.75rem; }
-    .bar .sp { flex: 1; }
-    .bar b { color: var(--ink); font-weight: 400; font-variant-numeric: tabular-nums; }
-    .bar .over b { color: #ff6b6b; }
-    .bar .btn { font-size: 0.8rem; padding: 6px 12px; }
-    #script { flex: 1; overflow-y: auto; padding: 30vh 6vw 60vh; scroll-behavior: smooth; }
-    body.mirror #script { transform: scaleX(-1); }
-    .blk { padding: 2vh 1.5vw; margin-bottom: 2vh; border-left: 4px solid transparent; border-radius: 6px; color: rgba(246,231,216,0.28); transition: color 0.5s, background 0.5s, opacity 0.5s; }
-    .blk.active { color: var(--ink); border-left-color: var(--accent); background: rgba(240,180,100,0.04); }
-    .blk.past { opacity: 0.35; }
-    .lbl { font-size: 0.45em; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.6em; opacity: 0.85; }
-    .lbl .spk { color: var(--ink); opacity: 0.8; margin-left: 1em; }
-    .txt { font-size: 1em; line-height: 1.45; font-weight: 300; }
-    .cue { font-size: 0.42em; margin-top: 0.8em; color: var(--dim); letter-spacing: 0.05em; }
-    .blk:not(.active) .cue { display: none; }
-  </style>
-</head>
-<body data-section="intro">
-  <div class="bar">
-    <span class="t">Teleprompter</span>
-    <span id="where">Connecting…</span>
-    <span id="t-total">Talk <b>0:00</b> / 7:40</span>
-    <span id="t-slide">Slide <b>0:00</b></span>
-    <span class="sp"></span>
-    <span id="st"></span>
-    <button class="btn" id="smaller">A&#8722;</button>
-    <button class="btn" id="bigger">A+</button>
-    <button class="btn" id="mirror">Mirror</button>
-    <button class="btn" id="prev">&#8592;</button>
-    <button class="btn" id="next">&#8594;</button>
-  </div>
-  <div id="script"></div>
-
-  <script src="../content.js"></script>
-  <script src="../assets/mqtt.min.js"></script>
-  <script src="../assets/common.js"></script>
-  <script>
-  (function () {
-    const $ = (id) => document.getElementById(id);
-    let live = null, link = null, hostOnline = false, net = 0, localSlide = 1;
-    let size = +localStorage.getItem('tr-tp-size') || 44;
-    if (localStorage.getItem('tr-tp-mirror') === '1') document.body.classList.add('mirror');
-
-    function build() {
-      const a = (live && live.assignment) || {};
-      $('script').style.fontSize = size + 'px';
-      $('script').innerHTML = TR.SLIDES.slice(1).map((sl, k) => {
-        const i = k + 1, c = TR.slideContent(sl.key);
-        let cue = '';
-        if (sl.type === 'room' || sl.type === 'round') {
-          cue = 'Tables: ' + TR.TABLES.map((t) => { const ch = TR.char(a[t]); return `${t} ${ch ? TR.esc(ch.name) : '?'}`; }).join(' · ');
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TheReasonable — Teleprompter</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #000;
+            --text: #e0f2fe;
+            --accent: #90caf9;
+            --dim: rgba(224, 242, 254, 0.3);
+            --font: 'Outfit', sans-serif;
         }
-        return `<div class="blk" data-i="${i}">
-          <div class="lbl">${i}. ${TR.esc(sl.label)}<span class="spk">${TR.has(c.speaker) ? TR.esc(c.speaker) : ''}</span></div>
-          <div class="txt">${sl.key === 's15' ? '' : TR.show(c.script)}</div>
-          ${cue ? `<div class="cue">${cue}</div>` : ''}</div>`;
-      }).join('');
-      mark();
-    }
-    function cur() { return live && hostOnline ? live.slide : localSlide; }
-    function mark() {
-      const i = cur();
-      document.body.dataset.section = TR.SLIDES[i].section;
-      document.querySelectorAll('.blk').forEach((b) => {
-        const n = +b.dataset.i;
-        b.classList.toggle('active', n === i);
-        b.classList.toggle('past', n < i);
-      });
-      const act = document.querySelector(`.blk[data-i="${Math.max(1, i)}"]`);
-      if (act) {
-        const box = $('script');
-        box.scrollTo({ top: act.offsetTop - box.clientHeight * 0.25, behavior: 'smooth' });
-      }
-      $('where').textContent = i === 0 ? 'Waiting room' : `${i} / ${TR.LAST} · ${TR.SLIDES[i].label}`;
-    }
-    function tick() {
-      if (!live) return;
-      const now = Date.now(), sl = TR.SLIDES[live.slide];
-      const total = live.startedAt ? (now - live.startedAt) / 1000 : 0;
-      const s = (now - (live.slideAt || now)) / 1000;
-      $('t-total').innerHTML = `Talk <b>${TR.fmtTime(total)}</b> / 7:40`;
-      $('t-total').classList.toggle('over', total > 460);
-      $('t-slide').innerHTML = `Slide <b>${TR.fmtTime(s)}</b>${sl.time ? ' / ' + TR.fmtTime(sl.time) : ''}`;
-      $('t-slide').classList.toggle('over', sl.time > 0 && s > sl.time);
-    }
-    setInterval(tick, 500);
 
-    let lastAssign = '';
-    TR.requireRoom((room) => {
-      link = TR.follow({
-        role: 'teleprompter', room,
-        onState: (st) => {
-          const prev = live ? live.slide : -1;
-          live = st;
-          const a = JSON.stringify(st.assignment || {});
-          if (a !== lastAssign) { lastAssign = a; build(); }
-          else if (st.slide !== prev) mark();
-        },
-        onStatus: (s, on) => {
-          net = s.online; hostOnline = on;
-          $('st').innerHTML = `<span class="dot ${on ? 'on' : net ? 'wait' : 'off'}"></span>${TR.statusText(s, on)}`;
-        },
-      });
-      build();
-    });
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
-    const step = (d) => {
-      if (live && hostOnline && link) link.cmd(d > 0 ? 'next' : 'prev');
-      else { localSlide = Math.max(1, Math.min(TR.LAST, localSlide + d)); mark(); }
-    };
-    $('prev').onclick = () => step(-1);
-    $('next').onclick = () => step(1);
-    $('bigger').onclick = () => { size = Math.min(110, size + 6); localStorage.setItem('tr-tp-size', size); build(); };
-    $('smaller').onclick = () => { size = Math.max(20, size - 6); localStorage.setItem('tr-tp-size', size); build(); };
-    $('mirror').onclick = () => { const m = document.body.classList.toggle('mirror'); localStorage.setItem('tr-tp-mirror', m ? '1' : '0'); };
-  })();
-  </script>
+        body {
+            background: var(--bg);
+            color: var(--dim);
+            font-family: var(--font);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* === Header === */
+        .tp-header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            background: rgba(0,0,0,0.95);
+            border-bottom: 1px solid rgba(144,202,249,0.1);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tp-header .tp-title {
+            font-size: 0.8rem;
+            font-weight: 200;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--accent);
+            opacity: 0.6;
+        }
+
+        .tp-header .tp-slide-info {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+
+        /* === Script Area === */
+        .tp-script {
+            flex: 1;
+            overflow-y: auto;
+            padding: 60px 30px 100px;
+            scroll-behavior: smooth;
+        }
+
+        .tp-slide-block {
+            padding: 20px 10px;
+            margin-bottom: 10px;
+            border-left: 3px solid transparent;
+            border-radius: 4px;
+            transition: all 0.5s ease;
+        }
+
+        .tp-slide-block.active {
+            color: var(--text);
+            border-left-color: var(--accent);
+            background: rgba(144,202,249,0.03);
+        }
+
+        .tp-slide-block.past {
+            opacity: 0.2;
+        }
+
+        .tp-slide-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 8px;
+            opacity: 0.7;
+        }
+
+        .tp-slide-block.active .tp-slide-label {
+            opacity: 1;
+        }
+
+        .tp-slide-text {
+            font-size: 1.8rem;
+            font-weight: 200;
+            line-height: 1.8;
+        }
+
+        .tp-slide-block.active .tp-slide-text {
+            font-size: 2.2rem;
+        }
+
+        .tp-note {
+            font-size: 0.85rem;
+            font-style: italic;
+            color: var(--accent);
+            opacity: 0.5;
+            margin-top: 8px;
+        }
+
+        .tp-slide-block.active .tp-note {
+            opacity: 0.8;
+        }
+
+        /* === Connection === */
+        .tp-conn {
+            position: fixed;
+            bottom: 10px;
+            right: 15px;
+            font-size: 0.55rem;
+            letter-spacing: 2px;
+            opacity: 0.3;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tp-conn-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #4caf50;
+            box-shadow: 0 0 6px #4caf50;
+        }
+    </style>
+</head>
+<body>
+    <div class="tp-header">
+        <span class="tp-title">Teleprompter</span>
+        <span class="tp-slide-info" id="tp-slide-info">0 / 0</span>
+    </div>
+
+    <div class="tp-script" id="tp-script"></div>
+
+    <div class="tp-conn">
+        <div class="tp-conn-dot" id="tp-conn-dot"></div>
+        <span id="tp-conn-text">CONNECTING</span>
+    </div>
+
+    <script src="../mqtt.min.js"></script>
+    <script src="../content.js"></script>
+    <script src="../shared.js"></script>
+    <script>
+        // Script text comes from content.js (CONTENT.script)
+        const SCRIPT = SLIDES.map((s, i) => ({
+            label: `Slide ${i} - ${s.label}`,
+            text: fill(CONTENT.script[s.script]),
+        }));
+
+        // Build the script blocks
+        const scriptContainer = document.getElementById('tp-script');
+        const slideBlocks = [];
+
+        SCRIPT.forEach((item, i) => {
+            const block = document.createElement('div');
+            block.className = 'tp-slide-block';
+            block.id = `tp-block-${i}`;
+
+            const label = document.createElement('div');
+            label.className = 'tp-slide-label';
+            label.innerText = item.label;
+
+            const text = document.createElement('div');
+            text.className = 'tp-slide-text';
+            text.innerText = item.text;
+
+            block.appendChild(label);
+            block.appendChild(text);
+
+            scriptContainer.appendChild(block);
+            slideBlocks.push(block);
+        });
+
+        // Connection
+        const link = createLink('teleprompter');
+        const slideInfoEl = document.getElementById('tp-slide-info');
+        const connDot = document.getElementById('tp-conn-dot');
+        const connTextEl = document.getElementById('tp-conn-text');
+
+        let currentSlide = -1;
+        let lastState = 0;
+
+        function setConn(color, text) {
+            connDot.style.background = color;
+            connDot.style.boxShadow = `0 0 6px ${color}`;
+            connTextEl.innerText = text;
+        }
+
+        setInterval(() => {
+            if (Date.now() - lastState < 10000) setConn('#4caf50', 'CONNECTED');
+            else setConn('#f44336', link.connected ? 'WAITING FOR PROJECTOR' : 'DISCONNECTED');
+        }, 2000);
+
+        link.on('connect', () => link.emit('hello', { wantState: true }));
+        link.emit('hello', { wantState: true });
+
+        link.on('state', (data) => {
+            if (Date.now() - data._t > 15000) return;
+            lastState = Date.now();
+            setConn('#4caf50', 'CONNECTED');
+
+            const index = data.index;
+            slideInfoEl.innerText = `${index + 1} / ${data.total}`;
+
+            if (index === currentSlide) return;
+            currentSlide = index;
+
+            // Update block states
+            slideBlocks.forEach((block, i) => {
+                block.classList.remove('active', 'past');
+                if (i === index) {
+                    block.classList.add('active');
+                } else if (i < index) {
+                    block.classList.add('past');
+                }
+            });
+
+            // Scroll to active block
+            const activeBlock = document.getElementById(`tp-block-${index}`);
+            if (activeBlock) {
+                activeBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    </script>
 </body>
 </html>

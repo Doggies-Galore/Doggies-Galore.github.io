@@ -1,145 +1,407 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#070302">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>TheReasonable · Clicker</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@200;300;400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/style.css">
-  <style>
-    body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; user-select: none; -webkit-tap-highlight-color: transparent; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
-    .top { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; font-size: 0.75rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--dim); }
-    .top b { color: var(--accent); letter-spacing: 0.2em; }
-    .info { text-align: center; padding: 4px 16px 8px; }
-    #num { font-size: 2.6rem; font-weight: 700; color: var(--accent); text-shadow: 0 0 18px var(--glow); }
-    #label { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 600; min-height: 1.3em; }
-    #nextlbl { font-size: 0.8rem; color: var(--dim); letter-spacing: 0.08em; margin-top: 2px; }
-    .timers { display: flex; justify-content: center; gap: 22px; font-size: 0.85rem; color: var(--dim); margin-top: 8px; }
-    .timers b { color: var(--ink); font-weight: 400; font-variant-numeric: tabular-nums; }
-    .timers .over b { color: #ff6b6b; }
-    .controls { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 10px 16px; min-height: 0; }
-    .ctrl { font-family: var(--sans); border-radius: 22px; border: 1px solid rgba(240, 180, 100, 0.25); background: rgba(240, 180, 100, 0.05); color: var(--accent); font-size: 1.5rem; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; cursor: pointer; transition: transform 0.1s, background 0.15s; }
-    .ctrl:active { transform: scale(0.98); background: rgba(240, 180, 100, 0.18); }
-    .ctrl[disabled] { opacity: 0.2; }
-    #next { flex: 3; } #prev { flex: 1; font-size: 1.1rem; }
-    .hands { margin: 0 16px; border-radius: 14px; background: rgba(255, 217, 61, 0.07); border: 1px solid rgba(255, 217, 61, 0.25); padding: 10px 12px; display: none; }
-    .hands.show { display: block; }
-    .hands .h { display: flex; justify-content: space-between; align-items: center; color: #ffd93d; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 6px; }
-    .hands .item { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 1rem; }
-    .mini { font-family: var(--sans); font-size: 0.75rem; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255, 217, 61, 0.4); background: none; color: #ffd93d; cursor: pointer; }
-    .script { margin: 8px 16px 0; padding: 10px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--faint); font-size: 1rem; line-height: 1.45; max-height: 30vh; overflow-y: auto; display: none; }
-    .script.show { display: block; }
-    .script .who { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
-    .tools { display: flex; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--faint); }
-    .tools .btn { flex: 1; font-size: 0.75rem; padding: 12px 6px; letter-spacing: 0.12em; text-transform: uppercase; }
-    .tools .btn.on { background: rgba(240, 180, 100, 0.2); }
-    .status { text-align: center; font-size: 0.75rem; color: var(--dim); padding-bottom: 4px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>TheReasonable — Clicker</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020408;
+            --accent: #90caf9;
+            --text: #e0f2fe;
+            --font: 'Outfit', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* === Header === */
+        .header {
+            padding: 15px 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 0.9rem;
+            font-weight: 200;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            opacity: 0.4;
+        }
+
+        /* === Slide Info === */
+        .slide-info-area {
+            text-align: center;
+            padding: 10px 20px;
+            flex-shrink: 0;
+        }
+
+        #slide-info {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-shadow: 0 0 20px rgba(144, 202, 249, 0.4);
+        }
+
+        #slide-label {
+            font-size: 0.8rem;
+            font-weight: 200;
+            opacity: 0.5;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            max-width: 90%;
+            margin: 5px auto 0;
+            text-align: center;
+            min-height: 1.2em;
+        }
+
+        /* === Main Controls (takes up most of the screen) === */
+        .controls {
+            display: flex;
+            flex: 1;
+            gap: 12px;
+            padding: 10px 15px;
+            min-height: 0;
+        }
+
+        .ctrl-btn {
+            flex: 1;
+            font-family: var(--font);
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            border: 1px solid rgba(144, 202, 249, 0.2);
+            border-radius: 20px;
+            background: rgba(144, 202, 249, 0.04);
+            color: var(--accent);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.97);
+            background: rgba(144, 202, 249, 0.15);
+            box-shadow: 0 0 30px rgba(144, 202, 249, 0.3);
+        }
+
+        .ctrl-btn:disabled {
+            opacity: 0.15;
+            cursor: not-allowed;
+        }
+
+        .ctrl-btn:disabled:active {
+            transform: none;
+            background: rgba(144, 202, 249, 0.04);
+            box-shadow: none;
+        }
+
+        /* === Bottom Toolbar === */
+        .bottom-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 15px;
+            gap: 10px;
+            flex-shrink: 0;
+            border-top: 1px solid rgba(144, 202, 249, 0.08);
+        }
+
+        .tool-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(144, 202, 249, 0.2);
+            background: rgba(144, 202, 249, 0.04);
+            color: var(--accent);
+            font-family: var(--font);
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tool-btn:active {
+            transform: scale(0.95);
+        }
+
+        .tool-btn.active {
+            background: rgba(255, 87, 87, 0.2);
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .tool-btn .icon {
+            font-size: 1.1rem;
+        }
+
+        /* === Raised Hands Panel === */
+        .hands-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+            background: rgba(255, 193, 7, 0.05);
+            border-top: 1px solid rgba(255, 193, 7, 0.1);
+            flex-shrink: 0;
+        }
+
+        .hands-panel.open {
+            max-height: 200px;
+            padding: 10px 15px;
+            overflow-y: auto;
+        }
+
+        .hands-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .hands-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #ffd93d;
+            text-transform: uppercase;
+        }
+
+        .lower-all-btn {
+            padding: 5px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            background: rgba(255, 193, 7, 0.1);
+            color: #ffd93d;
+            font-family: var(--font);
+            font-size: 0.6rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .lower-all-btn:active {
+            background: rgba(255, 193, 7, 0.3);
+        }
+
+        .hand-item {
+            font-size: 0.75rem;
+            color: #fff;
+            padding: 4px 0;
+            opacity: 0.8;
+        }
+
+        .hand-item::before {
+            content: '✋ ';
+        }
+
+        /* === Connection Status === */
+        #conn-status {
+            position: fixed;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.55rem;
+            letter-spacing: 2px;
+            opacity: 0.3;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        #conn-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #4caf50;
+            box-shadow: 0 0 8px #4caf50;
+        }
+    </style>
 </head>
-<body data-section="intro">
-  <div class="top"><span>TheReasonable · Clicker</span><span>Room <b id="room"></b></span></div>
-  <div class="info">
-    <div id="num">–</div>
-    <div id="label">Connecting…</div>
-    <div id="nextlbl"></div>
-    <div class="timers"><span id="t-total">Talk <b>0:00</b> / 7:40</span><span id="t-slide">Slide <b>0:00</b></span></div>
-  </div>
-  <div class="hands" id="hands"></div>
-  <div class="script" id="script"></div>
-  <div class="controls">
-    <button class="ctrl" id="next">Next</button>
-    <button class="ctrl" id="prev">Back</button>
-  </div>
-  <div class="status" id="status"></div>
-  <div class="tools">
-    <button class="btn" id="b-script">Script</button>
-    <button class="btn" id="b-shuffle">Shuffle</button>
-    <button class="btn" id="b-restart">Restart</button>
-    <button class="btn" id="b-room">Room</button>
-  </div>
+<body>
+    <div class="header">
+        <h1>TheReasonable</h1>
+    </div>
 
-  <script src="../content.js"></script>
-  <script src="../assets/mqtt.min.js"></script>
-  <script src="../assets/common.js"></script>
-  <script>
-  (function () {
-    let live = null, link = null, hostOnline = false, net = 0, showScript = false;
-    const $ = (id) => document.getElementById(id);
-    const buzz = () => navigator.vibrate && navigator.vibrate(25);
+    <div class="slide-info-area">
+        <div id="slide-info">0 / 0</div>
+        <div id="slide-label">—</div>
+    </div>
 
-    TR.requireRoom((room) => {
-      $('room').textContent = room;
-      link = TR.follow({
-        role: 'clicker', room,
-        onState: (st) => {
-          const before = live ? Object.keys(live.hands || {}).length : 0;
-          live = st;
-          if (Object.keys(st.hands || {}).length > before && navigator.vibrate) navigator.vibrate([80, 60, 80]);
-          draw();
-        },
-        onStatus: (s, on) => { net = s.online; hostOnline = on; draw(); },
-      });
-      draw();
-    });
+    <!-- Raised Hands Panel -->
+    <div class="hands-panel" id="hands-panel">
+        <div class="hands-header">
+            <span class="hands-title">Raised Hands</span>
+            <button class="lower-all-btn" id="lower-all-btn">Lower All</button>
+        </div>
+        <div id="hands-list"></div>
+    </div>
 
-    function draw() {
-      const ok = hostOnline && live;
-      $('status').innerHTML = `<span class="dot ${ok ? 'on' : net ? 'wait' : 'off'}"></span>` +
-        (ok ? `Projector live · tables ${(live.tables || []).join(', ') || 'none yet'} · teleprompters ${live.teleprompters || 0}` : TR.statusText({ online: net }, hostOnline));
-      $('next').disabled = $('prev').disabled = !ok;
-      if (!live) return;
-      const i = live.slide, sl = TR.SLIDES[i];
-      document.body.dataset.section = sl.section;
-      $('num').textContent = i === 0 ? 'Waiting room' : `${i} / ${TR.LAST}`;
-      $('label').textContent = sl.label;
-      $('nextlbl').textContent = i < TR.LAST ? `Next: ${TR.SLIDES[i + 1].label}` : 'Last slide';
-      $('next').textContent = i === 0 ? 'Start' : 'Next';
-      $('prev').disabled = !ok || i === 0;
-      $('next').disabled = !ok || i === TR.LAST;
-      $('b-shuffle').disabled = i !== 0;
-      // Raised hands
-      const up = Object.keys(live.hands || {}).map(Number).sort();
-      const h = $('hands');
-      h.classList.toggle('show', up.length > 0);
-      h.innerHTML = `<div class="h"><span>&#9995; Raised hands</span><button class="mini" id="lower-all">Lower all</button></div>` +
-        up.map((t) => { const c = TR.char((live.assignment || {})[t]); return `<div class="item"><span>Table ${t} · ${c ? TR.esc(c.name) : ''}</span><button class="mini" data-t="${t}">Lower</button></div>`; }).join('');
-      const la = $('lower-all');
-      if (la) la.onclick = () => { buzz(); link.cmd('lowerHands'); };
-      h.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { buzz(); link.cmd('lowerHand', { table: +b.dataset.t }); }));
-      // Script peek
-      const c = TR.slideContent(sl.key);
-      $('script').classList.toggle('show', showScript);
-      $('script').innerHTML = i === 0 ? '<div class="who">Waiting room</div>No script.' :
-        `<div class="who">${TR.has(c.speaker) ? TR.esc(c.speaker) : 'Speaker'}</div>${TR.show(c.script)}`;
-      tick();
-    }
+    <!-- Main Navigation Buttons -->
+    <div class="controls">
+        <button class="ctrl-btn" id="prev-btn" disabled>◀<br>PREV</button>
+        <button class="ctrl-btn" id="next-btn" disabled>NEXT<br>▶</button>
+    </div>
 
-    function tick() {
-      if (!live) return;
-      const now = Date.now(), sl = TR.SLIDES[live.slide];
-      const total = live.startedAt ? (now - live.startedAt) / 1000 : 0;
-      const slide = (now - (live.slideAt || now)) / 1000;
-      $('t-total').innerHTML = `Talk <b>${TR.fmtTime(total)}</b> / 7:40`;
-      $('t-total').classList.toggle('over', total > 460);
-      $('t-slide').innerHTML = `Slide <b>${TR.fmtTime(slide)}</b>${sl.time ? ' / ' + TR.fmtTime(sl.time) : ''}`;
-      $('t-slide').classList.toggle('over', sl.time > 0 && slide > sl.time);
-    }
-    setInterval(tick, 500);
+    <!-- Bottom Toolbar -->
+    <div class="bottom-toolbar">
+        <span></span>
+        <button class="tool-btn" id="hands-toggle-btn">
+            <span class="icon">✋</span>
+            <span id="hands-count">0</span>
+        </button>
+    </div>
 
-    $('next').onclick = () => { buzz(); link && link.cmd('next'); };
-    $('prev').onclick = () => { buzz(); link && link.cmd('prev'); };
-    $('b-script').onclick = () => { showScript = !showScript; $('b-script').classList.toggle('on', showScript); draw(); };
-    $('b-shuffle').onclick = () => { if (confirm('Give every table a new random character?')) link.cmd('shuffle'); };
-    $('b-restart').onclick = () => { if (confirm('Go back to the waiting room?')) link.cmd('goto', { index: 0 }); };
-    $('b-room').onclick = () => {
-      const code = prompt('Room code (it is on the projector):', TR.getRoom() || '');
-      if (code && TR.cleanCode(code)) { TR.setRoom(code); location.search = '?room=' + TR.cleanCode(code); }
-    };
-  })();
-  </script>
+    <div id="conn-status">
+        <div id="conn-dot"></div>
+        <span id="conn-text">CONNECTING</span>
+    </div>
+
+    <script src="../mqtt.min.js"></script>
+    <script src="../content.js"></script>
+    <script src="../shared.js"></script>
+    <script>
+        const link = createLink('clicker');
+        const slideInfo = document.getElementById('slide-info');
+        const slideLabel = document.getElementById('slide-label');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const connDot = document.getElementById('conn-dot');
+        const connText = document.getElementById('conn-text');
+        const handsPanel = document.getElementById('hands-panel');
+        const handsList = document.getElementById('hands-list');
+        const handsToggleBtn = document.getElementById('hands-toggle-btn');
+        const handsCount = document.getElementById('hands-count');
+        const lowerAllBtn = document.getElementById('lower-all-btn');
+
+        let currentSlide = 0;
+        let totalSlides = 0;
+        let handsPanelOpen = false;
+        let lastState = 0;
+        let lastHandCount = 0;
+
+        function setConn(color, text) {
+            connDot.style.background = color;
+            connDot.style.boxShadow = `0 0 8px ${color}`;
+            connText.innerText = text;
+        }
+
+        // The clicker is "connected" while the projector keeps sending its state.
+        setInterval(() => {
+            if (Date.now() - lastState < 10000) {
+                setConn('#4caf50', 'CONNECTED');
+            } else {
+                setConn('#f44336', link.connected ? 'WAITING FOR PROJECTOR' : 'DISCONNECTED');
+                prevBtn.disabled = true;
+                nextBtn.disabled = true;
+            }
+        }, 2000);
+
+        link.on('connect', () => link.emit('hello', { wantState: true }));
+        link.emit('hello', { wantState: true });
+
+        link.on('state', (data) => {
+            if (Date.now() - data._t > 15000) return;
+            lastState = Date.now();
+            setConn('#4caf50', 'CONNECTED');
+            currentSlide = data.index;
+            totalSlides = data.total;
+            slideInfo.innerText = `${currentSlide + 1} / ${totalSlides}`;
+            slideLabel.innerText = (SLIDES[currentSlide] || {}).label || '—';
+            prevBtn.disabled = currentSlide <= 0;
+            nextBtn.disabled = currentSlide >= totalSlides - 1;
+            updateHands(data.hands || []);
+        });
+
+        prevBtn.addEventListener('click', () => {
+            link.emit('prev');
+        });
+
+        nextBtn.addEventListener('click', () => {
+            link.emit('next');
+        });
+
+        // Raised hands
+        function updateHands(hands) {
+            handsCount.innerText = hands.length;
+            handsList.innerHTML = '';
+            hands.forEach(h => {
+                const el = document.createElement('div');
+                el.className = 'hand-item';
+                el.innerText = h.name ? `Table ${h.table} · ${h.name}` : `Table ${h.table}`;
+                handsList.appendChild(el);
+            });
+
+            // Vibrate on hand raise
+            if (hands.length > lastHandCount && navigator.vibrate) {
+                navigator.vibrate(200);
+            }
+            lastHandCount = hands.length;
+
+            // Auto-open panel if hands > 0
+            if (hands.length > 0 && !handsPanelOpen) {
+                handsPanelOpen = true;
+                handsPanel.classList.add('open');
+            }
+            if (hands.length === 0) {
+                handsPanelOpen = false;
+                handsPanel.classList.remove('open');
+            }
+        }
+
+        handsToggleBtn.addEventListener('click', () => {
+            handsPanelOpen = !handsPanelOpen;
+            if (handsPanelOpen) {
+                handsPanel.classList.add('open');
+            } else {
+                handsPanel.classList.remove('open');
+            }
+        });
+
+        lowerAllBtn.addEventListener('click', () => {
+            link.emit('lower_all_hands');
+        });
+
+        // Keyboard: Space/Right = next, Left = prev
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowRight') {
+                e.preventDefault();
+                link.emit('next');
+            }
+            if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                link.emit('prev');
+            }
+        });
+    </script>
 </body>
 </html>
