@@ -460,7 +460,7 @@ function updateClientMonitor() {
 
     const e = document.createElement('div');
     e.style.cssText = 'background:rgba(0,0,0,0.6);border:1px solid rgba(144,202,249,0.4);padding:12px 20px;border-radius:10px;color:#fff;font-size:0.9rem;letter-spacing:2px;font-weight:700;backdrop-filter:blur(5px);box-shadow:0 0 20px rgba(144,202,249,0.2);';
-    e.innerText = `📡 DEVICES ONLINE: ${devices.size}`;
+    e.innerText = `DEVICES ONLINE: ${devices.size}`;
     clientMonitor.appendChild(e);
 }
 

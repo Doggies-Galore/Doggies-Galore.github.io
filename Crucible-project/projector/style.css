@@ -661,7 +661,16 @@ body {
    TheReasonable additions
    ============================================ */
 
-#main-link { text-transform: lowercase; letter-spacing: 3px; }
+#main-link { text-transform: none; letter-spacing: 3px; }
+
+#main-qr {
+    width: clamp(120px, 16vh, 220px);
+    height: auto;
+    border-radius: 12px;
+    opacity: 0;
+    animation: fade-in 3s ease-out 2.5s forwards;
+    box-shadow: 0 0 30px rgba(144, 202, 249, 0.25);
+}
 
 .quote-analysis .table-no { opacity: 0.5; margin-left: 0.6em; font-weight: 200; }
 
