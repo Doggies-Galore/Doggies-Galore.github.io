@@ -29,6 +29,7 @@
   let link = null;
   let lastSig = '';
   const waitStart = Date.now();
+  let waitLongShown = false;
 
   TR.requireRoom((room) => {
     link = TR.follow({
@@ -210,7 +211,6 @@
     }));
   }
 
-  let waitLongShown = false;
   function waiting() {
     const long = Date.now() - waitStart > 10000;
     waitLongShown = long;

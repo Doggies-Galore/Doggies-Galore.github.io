@@ -257,11 +257,13 @@
         if (topic === 'state') {
           // Ignore a leftover state from a projector that closed long ago.
           if (Date.now() - (msg._t || 0) > 5 * 60 * 1000 && out.state) return;
-          last = Date.now();
           out.state = msg;
-          out.hostOnline = true;
+          // A saved copy from a projector that has since closed still carries the
+          // characters, but it does not mean the projector is on right now.
+          const fresh = Date.now() - (msg._t || 0) < 15000;
+          if (fresh) { last = Date.now(); out.hostOnline = true; }
           onState(msg);
-          onStatus && onStatus(st, true);
+          onStatus && onStatus(st, out.hostOnline);
         }
       },
       onStatus: (s) => {
