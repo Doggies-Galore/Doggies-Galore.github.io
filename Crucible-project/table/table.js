@@ -210,8 +210,10 @@
     }));
   }
 
+  let waitLongShown = false;
   function waiting() {
     const long = Date.now() - waitStart > 10000;
+    waitLongShown = long;
     app.innerHTML = `<div class="center">
       <div class="eyebrow">Table ${tableNo} · Room ${TR.esc(TR.getRoom() || '')}</div>
       <h1>Waiting for the presenters</h1>
@@ -228,5 +230,5 @@
     }));
     document.getElementById('change-table').onclick = () => { tableNo = 0; localStorage.removeItem('tr-table'); draw(true); };
   }
-  setInterval(() => { if (!myChar() && tableNo) draw(true); }, 5000);
+  setInterval(() => { if (!myChar() && tableNo && !waitLongShown && Date.now() - waitStart > 10000) draw(true); }, 1000);
 })();
