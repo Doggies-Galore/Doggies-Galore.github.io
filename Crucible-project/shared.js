@@ -26,7 +26,6 @@ SECTIONS.forEach(s => {
     SLIDES.push({ type: 'reasoning',     section: s.id, label: `${s.name} — Reasoning`, script: s.id + 'Reasoning' });
 });
 SLIDES.push({ type: 'summary',   label: 'How the Reasoning Changed', script: 'summary' });
-SLIDES.push({ type: 'answer',    label: 'Our Answer',                script: 'answer' });
 SLIDES.push({ type: 'citations', label: 'Works Cited',               script: 'citations' });
 
 const sectionName = (id) => (SECTIONS.find(s => s.id === id) || {}).name || '';

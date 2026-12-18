@@ -242,11 +242,6 @@ const CONTENT = {
             }
         }
     ],
-    "answer": {
-        "repeating": "Like Salem, people today join online pile-ons and spread rumors before checking the facts.",
-        "causes": "Fear, guilt and protecting our own image push people to blame others, so we become catalysts for our own enemies.",
-        "protect": "Check facts before sharing, own our mistakes early, and speak up when a crowd turns on someone."
-    },
     "citations": [
         "Miller, Arthur. The Crucible. 1953. (page numbers are from the edition our class used)",
         "Miller, Arthur. “Why I Wrote The Crucible.” The New Yorker, 21 Oct. 1996.",
@@ -263,7 +258,6 @@ const CONTENT = {
         "act3": "Act III. Proctor and Mary try to prove the girls are lying in court.",
         "act3Reasoning": "In Act III, the court cares more about its image than the truth. Proctor gives up his name, Elizabeth lies out of love, and Hale quits. Talk about your table's question.",
         "summary": "This table shows how each character's reasoning changed across the play. The more scared people get, the less they think things through.",
-        "answer": "So how is history repeating? People still blame others when they're afraid, and they protect their image first. We can protect ourselves by checking facts, owning our mistakes, and speaking up.",
         "citations": "These are our sources. Thank you for listening."
     }
 };
