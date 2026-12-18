@@ -244,8 +244,7 @@ const CONTENT = {
     ],
     "citations": [
         "Miller, Arthur. The Crucible. 1953. (page numbers are from the edition our class used)",
-        "Miller, Arthur. “Why I Wrote The Crucible.” The New Yorker, 21 Oct. 1996.",
-        "Vosoughi, Soroush, Deb Roy and Sinan Aral. “The Spread of True and False News Online.” Science, vol. 359, 2018."
+        "Miller, Arthur. “Why I Wrote The Crucible.” The New Yorker, 21 Oct. 1996."
     ],
     "script": {
         "title": "Welcome to TheReasonable. Grab a seat at a table, scan the code, and pick your table number. We're Nico, Mylo and Mikey.",

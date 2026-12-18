@@ -85,7 +85,6 @@ Written by Claude (AI) to fill gaps the templates left empty:
 - characters[4].act3.short
 - citations[0]
 - citations[1]
-- citations[2]
 - script.title
 - script.intro
 - script.characters
