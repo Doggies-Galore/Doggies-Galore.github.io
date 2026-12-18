@@ -18,10 +18,6 @@ const CONTENT = {
         "act3": {
             "title": "Act III: The Court Decides",
             "summary": "Proctor and Mary Warren try to prove the girls are lying. The court protects its own image instead of the truth."
-        },
-        "today": {
-            "title": "Today: The Pattern Repeats",
-            "summary": "Online pile-ons and fast-spreading rumors work like Salem: fear moves faster than facts, and people protect their image first."
         }
     },
     "characters": [
@@ -67,19 +63,6 @@ const CONTENT = {
                 "fears": "He sacrifices his good reputation completely to expose Abigail’s corruption in court",
                 "face": "He strips away his proud facade by admitting lechery; privately, he finally aligns his actions with his true conscience",
                 "choice": "He must choose between keeping his good name intact or destroying it to save lives"
-            },
-            "today": {
-                "reasoning": "I stay quiet about my own mistake because admitting it could ruin my reputation, until staying quiet lets a bigger lie hurt others",
-                "quote": "Example: someone who stays silent while a false rumor spreads online, because speaking up would expose something embarrassing about themselves.",
-                "analysis": "Shame keeps people quiet, and that silence gives liars room to grow, just like in Salem.",
-                "short": "Silent to save face",
-                "rating": "6/10",
-                "question": "Is it ever worth exposing your own mistake to stop a lie about someone else?",
-                "happening": "",
-                "wants": "",
-                "fears": "",
-                "face": "",
-                "choice": ""
             }
         },
         {
@@ -124,19 +107,6 @@ const CONTENT = {
                 "fears": "She fears ruining John’s reputation forever, sacrificing her own honesty to shield him",
                 "face": "She abandons her famous lifelong truthfulness in court; privately, she acts out of fierce, self-sacrificing love for her husband",
                 "choice": "She must choose between telling the painful truth or lying to save John's honor"
-            },
-            "today": {
-                "reasoning": "I cover for someone I love because I think protecting their image matters more than the whole truth",
-                "quote": "Example: a friend or family member who backs up someone's story online without knowing the full facts, and makes things worse.",
-                "analysis": "Loyalty can push honest people to bend the truth, and a well-meant lie can backfire.",
-                "short": "Covers for others",
-                "rating": "5/10",
-                "question": "When does protecting someone turn into helping them hide the truth?",
-                "happening": "",
-                "wants": "",
-                "fears": "",
-                "face": "",
-                "choice": ""
             }
         },
         {
@@ -181,19 +151,6 @@ const CONTENT = {
                 "fears": "She fears being exposed as a fraud",
                 "face": "Publicly she acts terrified and holy; privately she is in full control",
                 "choice": "She must choose between the truth or taking John down with her"
-            },
-            "today": {
-                "reasoning": "I start or spread a rumor because getting attention and staying on top matters more to me than the truth",
-                "quote": "Example: someone who starts a false accusation online and keeps the crowd angry so nobody looks at them.",
-                "analysis": "False stories spread faster than true ones, so one person can start a pile-on that is hard to stop.",
-                "short": "Starts the pile-on",
-                "rating": "2/10",
-                "question": "Why do people share a rumor before checking if it is true?",
-                "happening": "",
-                "wants": "",
-                "fears": "",
-                "face": "",
-                "choice": ""
             }
         },
         {
@@ -238,19 +195,6 @@ const CONTENT = {
                 "fears": "She fears Abigail and the court turning on her",
                 "face": "Publicly she tries to be brave; privately she panics",
                 "choice": "She must choose between the truth or saving herself"
-            },
-            "today": {
-                "reasoning": "I go along with the crowd because standing up alone feels too dangerous",
-                "quote": "Example: a student who knows a rumor is false but joins in so they are not the next target.",
-                "analysis": "Fear of being singled out keeps people quiet even when they know the truth.",
-                "short": "Goes along with it",
-                "rating": "3/10",
-                "question": "What makes it easier to stand up to a crowd?",
-                "happening": "",
-                "wants": "",
-                "fears": "",
-                "face": "",
-                "choice": ""
             }
         },
         {
@@ -295,19 +239,6 @@ const CONTENT = {
                 "fears": "Fears having innocent blood on his hands; abandons institutional loyalty.",
                 "face": "Public: Outraged rebel. Private: Crushed by guilt over signing away innocent lives.",
                 "choice": "Protect his clerical standing, or publicly denounce the court and abandon his career."
-            },
-            "today": {
-                "reasoning": "I trust the experts and the system at first because they sound certain, until I see the harm up close",
-                "quote": "Example: someone who shares a confident-sounding claim from an 'expert' account, then deletes it after learning it hurt real people.",
-                "analysis": "Sounding certain is not the same as being right, and changing your mind takes courage.",
-                "short": "Rethinks and speaks up",
-                "rating": "8/10",
-                "question": "How do you tell real evidence from someone who just sounds sure?",
-                "happening": "",
-                "wants": "",
-                "fears": "",
-                "face": "",
-                "choice": ""
             }
         }
     ],
@@ -323,7 +254,7 @@ const CONTENT = {
     ],
     "script": {
         "title": "Welcome to TheReasonable. Grab a seat at a table, scan the code, and pick your table number. We're Nico, Mylo and Mikey.",
-        "intro": "Our question is how people become catalysts for their own enemies. We're using the psych lens to look at why characters in The Crucible think the way they do, and how their reasoning changes from Act I to today.",
+        "intro": "Our question is how people become catalysts for their own enemies. We're using the psych lens to look at why characters in The Crucible think the way they do, and how their reasoning changes from Act I to Act III.",
         "characters": "Each table just got a character. Your Chromebook shows how your character thinks in each part. Read it out when we get to your table.",
         "act1": "Act I. The girls are caught dancing in the woods, and rumors of witchcraft start to spread.",
         "act1Reasoning": "Here is how each character reasons in Act I. Notice how much of it is about hiding something: Proctor hides the affair, Abigail hides the charm. Look at the question on your screen and talk about it for a moment.",
@@ -331,9 +262,7 @@ const CONTENT = {
         "act2Reasoning": "In Act II, fear spreads into people's homes. Some characters protect themselves, and some start to doubt the court. Talk about your table's question.",
         "act3": "Act III. Proctor and Mary try to prove the girls are lying in court.",
         "act3Reasoning": "In Act III, the court cares more about its image than the truth. Proctor gives up his name, Elizabeth lies out of love, and Hale quits. Talk about your table's question.",
-        "today": "Today. The same pattern shows up online, where fear and rumors spread faster than facts.",
-        "todayReasoning": "Here is how each character's reasoning would look today. Think about whether you've seen people act like this. Talk about your table's question.",
-        "summary": "This table shows how each character's reasoning changed across the play and today. The more scared people get, the less they think things through.",
+        "summary": "This table shows how each character's reasoning changed across the play. The more scared people get, the less they think things through.",
         "answer": "So how is history repeating? People still blame others when they're afraid, and they protect their image first. We can protect ourselves by checking facts, owning our mistakes, and speaking up.",
         "citations": "These are our sources. Thank you for listening."
     }

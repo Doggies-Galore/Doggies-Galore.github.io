@@ -14,7 +14,6 @@ const SECTIONS = [
     { id: 'act1',  name: 'Act I' },
     { id: 'act2',  name: 'Act II' },
     { id: 'act3',  name: 'Act III' },
-    { id: 'today', name: 'Today' },
 ];
 
 const SLIDES = [
