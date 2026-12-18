@@ -83,8 +83,6 @@ Written by Claude (AI) to fill gaps the templates left empty:
 - characters[4].act1.short
 - characters[4].act2.short
 - characters[4].act3.short
-- citations[0]
-- citations[1]
 - script.title
 - script.intro
 - script.characters
@@ -95,6 +93,5 @@ Written by Claude (AI) to fill gaps the templates left empty:
 - script.act3
 - script.act3Reasoning
 - script.summary
-- script.citations
 - characters[2].act1.wants: "She" is the group's; the rest of the sentence was written by Claude
 - Small layout changes so the table Chromebooks also show each character's rating, what happens, wants, fears, private vs public, choice and table question.

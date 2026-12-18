@@ -26,7 +26,18 @@ SECTIONS.forEach(s => {
     SLIDES.push({ type: 'reasoning',     section: s.id, label: `${s.name} — Reasoning`, script: s.id + 'Reasoning' });
 });
 SLIDES.push({ type: 'summary',   label: 'How the Reasoning Changed', script: 'summary' });
-SLIDES.push({ type: 'citations', label: 'Works Cited',               script: 'citations' });
+// Speakers: opening slides, then one act each, last speaker also closes.
+(function () {
+    const sp = (typeof CONTENT !== 'undefined' && CONTENT.speakers) || [];
+    if (!sp.length) return;
+    const ids = SECTIONS.map(s => s.id);
+    SLIDES.forEach(sl => {
+        let g = 0;
+        if (sl.section) g = ids.indexOf(sl.section) + 1;
+        else if (sl.type === 'summary') g = ids.length + 1;
+        sl.speaker = sp[Math.min(g, sp.length - 1)];
+    });
+})();
 
 const sectionName = (id) => (SECTIONS.find(s => s.id === id) || {}).name || '';
 

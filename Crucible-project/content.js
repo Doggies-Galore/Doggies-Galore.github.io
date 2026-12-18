@@ -3,7 +3,7 @@
 const CONTENT = {
     "intro": [
         "How are people catalysts for their own enemies?",
-        "Nico, Mylo, Mikey",
+        "Nico, Mylo, Mikey, Jaylen",
         "How are we seeing history repeating itself in our modern day society? What is causing this to happen, and how can we protect ourselves?"
     ],
     "sections": {
@@ -242,12 +242,8 @@ const CONTENT = {
             }
         }
     ],
-    "citations": [
-        "Miller, Arthur. The Crucible. 1953. (page numbers are from the edition our class used)",
-        "Miller, Arthur. “Why I Wrote The Crucible.” The New Yorker, 21 Oct. 1996."
-    ],
     "script": {
-        "title": "Welcome to TheReasonable. Grab a seat at a table, scan the code, and pick your table number. We're Nico, Mylo and Mikey.",
+        "title": "Welcome to TheReasonable. Grab a seat at a table, scan the code, and pick your table number. We're Nico, Mylo, Mikey and Jaylen.",
         "intro": "Our question is how people become catalysts for their own enemies. We're using the psych lens to look at why characters in The Crucible think the way they do, and how their reasoning changes from Act I to Act III.",
         "characters": "Each table just got a character. Your Chromebook shows how your character thinks in each part. Read it out when we get to your table.",
         "act1": "Act I. The girls are caught dancing in the woods, and rumors of witchcraft start to spread.",
@@ -256,7 +252,12 @@ const CONTENT = {
         "act2Reasoning": "In Act II, fear spreads into people's homes. Some characters protect themselves, and some start to doubt the court. Talk about your table's question.",
         "act3": "Act III. Proctor and Mary try to prove the girls are lying in court.",
         "act3Reasoning": "In Act III, the court cares more about its image than the truth. Proctor gives up his name, Elizabeth lies out of love, and Hale quits. Talk about your table's question.",
-        "summary": "This table shows how each character's reasoning changed across the play. The more scared people get, the less they think things through.",
-        "citations": "These are our sources. Thank you for listening."
-    }
+        "summary": "This table shows how each character's reasoning changed across the play. The more scared people get, the less they think things through."
+    },
+    "speakers": [
+        "Nico",
+        "Mylo",
+        "Mikey",
+        "Jaylen"
+    ]
 };

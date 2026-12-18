@@ -158,12 +158,12 @@
     </div>
 
     <script src="../mqtt.min.js"></script>
-    <script src="../content.js?v=7"></script>
-    <script src="../shared.js?v=7"></script>
+    <script src="../content.js?v=8"></script>
+    <script src="../shared.js?v=8"></script>
     <script>
         // Script text comes from content.js (CONTENT.script)
         const SCRIPT = SLIDES.map((s, i) => ({
-            label: `Slide ${i} - ${s.label}`,
+            label: `Slide ${i} - ${s.label}` + (s.speaker ? ` · ${s.speaker}` : ''),
             text: fill(CONTENT.script[s.script]),
         }));
 
