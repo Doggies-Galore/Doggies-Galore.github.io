@@ -249,7 +249,8 @@ function renderReasoning(slide) {
         const c = characterAt(t);
         const block = el('div', 'quote-block');
         block.appendChild(el('div', 'quote-text', fill(c[slide.section].reasoning)));
-        const who = el('div', 'quote-analysis', c.name);
+        const r = c[slide.section].rating;
+        const who = el('div', 'quote-analysis', r ? `${c.name} · ${r}` : c.name);
         who.appendChild(el('span', 'table-no', `Table ${t}`));
         block.appendChild(who);
         quotes.appendChild(block);

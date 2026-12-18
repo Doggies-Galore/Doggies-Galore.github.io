@@ -311,7 +311,7 @@
             display: none;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: safe center;
             padding: 3vh 5vw;
             padding-bottom: 80px;
             text-align: center;
@@ -751,6 +751,20 @@
             color: var(--accent);
             opacity: 0.8;
         }
+        .client-details {
+            font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+            font-weight: 300;
+            line-height: 1.5;
+            color: var(--theme-text);
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out 1s;
+        }
+        .client-details.visible { opacity: 0.85; }
+        .client-details .cd-row { margin-top: 4px; }
+        .client-details .cd-key {
+            font-size: 0.75em; font-weight: 700; letter-spacing: 2px;
+            text-transform: uppercase; color: var(--accent); opacity: 0.7;
+        }
         .client-label {
             font-size: 0.7rem;
             font-weight: 700;
@@ -851,8 +865,8 @@
     <button id="raise-hand-btn">✋</button>
 
     <script src="../mqtt.min.js"></script>
-    <script src="../content.js"></script>
-    <script src="../shared.js"></script>
+    <script src="../content.js?v=5"></script>
+    <script src="../shared.js?v=5"></script>
     <script>
         // ============================================
         //  DOM References
@@ -1137,9 +1151,11 @@
             const who = el('div', 'client-summary', fill(c.who));
             container.appendChild(title);
             container.appendChild(who);
+            const head = el('div', 'client-quote', c.headline || '');
+            if (c.headline) container.appendChild(head);
             presContent.appendChild(container);
             showClientBar(c.name, 'Your character');
-            show(name, sub, who);
+            show(name, sub, who, head);
         }
 
         function renderClientSectionTitle(slide) {
@@ -1172,9 +1188,22 @@
             quote.appendChild(el('span', 'cq-analysis', fill(part.analysis)));
             container.appendChild(quote);
 
+            // The group's other answers, shown small (only the ones filled in)
+            const details = el('div', 'client-details');
+            [['Rating', part.rating], ['What happens', part.happening], ['Wants', part.wants], ['Fears', part.fears],
+             ['Private vs public', part.face], ['The choice', part.choice], ['Talk about', part.question]]
+                .filter(([, v]) => v && v.trim())
+                .forEach(([k, v]) => {
+                    const row = el('div', 'cd-row');
+                    row.appendChild(el('span', 'cd-key', k));
+                    row.appendChild(document.createTextNode(' ' + v));
+                    details.appendChild(row);
+                });
+            container.appendChild(details);
+
             presContent.appendChild(container);
             showClientBar(c.name, sectionName(slide.section));
-            show(summary, blurb, quote);
+            show(summary, blurb, quote, details);
         }
 
         function renderClientSummary() {
